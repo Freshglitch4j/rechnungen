@@ -227,12 +227,27 @@ object Notifier {
 
     /** Schaltet die Standanzeige über dem Sperrbildschirm ein (Vollbild-Intent). */
     fun launchStand(context: Context, reason: String) {
+        val store = Store(context)
+        // Bevorzugt direkt öffnen: mit „Über anderen Apps anzeigen“ erlaubt Android den
+        // Start aus dem Hintergrund; die Anzeige schaltet das Display selbst ein.
+        if (android.provider.Settings.canDrawOverlays(context)) {
+            try {
+                context.startActivity(
+                    Intent(context, StandActivity::class.java)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+                )
+                store.log("Standanzeige direkt geöffnet ($reason)")
+                return
+            } catch (e: Exception) {
+                store.log("Standanzeige direkt nicht möglich: ${e.javaClass.simpleName} – versuche Vollbild-Benachrichtigung")
+            }
+        }
         val nm = context.getSystemService(NotificationManager::class.java)
         if (!nm.canUseFullScreenIntent()) {
-            Store(context).log("Standanzeige: Vollbild-Berechtigung fehlt")
+            store.log("Standanzeige: weder „Über anderen Apps anzeigen“ noch Vollbild-Berechtigung erteilt")
             return
         }
-        Store(context).log("Standanzeige wird geöffnet ($reason)")
+        store.log("Standanzeige über Vollbild-Benachrichtigung angefordert ($reason)")
         val n = Notification.Builder(context, CHANNEL_STAND)
             .setSmallIcon(R.drawable.ic_stat_bus)
             .setContentTitle("Abfahrten")

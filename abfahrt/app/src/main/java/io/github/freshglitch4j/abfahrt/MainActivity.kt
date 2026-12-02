@@ -329,7 +329,10 @@ class MainActivity : Activity() {
             item(promoted, if (promoted) "Wird gerade als Live-Benachrichtigung angezeigt" else "Läuft gerade als normale Benachrichtigung (nicht als Live-Benachrichtigung)", null)
         }
         if (s.autoStand) {
-            item(nm.canUseFullScreenIntent(), "Vollbild über dem Sperrbildschirm erlaubt (Standanzeige)") {
+            item(Sys.canDrawOverlays(this), "Über anderen Apps anzeigen erlaubt (Standanzeige öffnet sich von selbst)") {
+                open(Intent(Sys.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
+            }
+            item(nm.canUseFullScreenIntent(), "Vollbild über dem Sperrbildschirm erlaubt (Reserve)") {
                 open(Intent(Sys.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, Uri.parse("package:$packageName")))
             }
         }

@@ -195,6 +195,16 @@ class LiveFlowTest {
         controller.destroy()
     }
 
+    @Test fun mitOverlayRechtWirdDieStandanzeigeDirektGestartet() {
+        org.robolectric.shadows.ShadowSettings.setCanDrawOverlays(true)
+        store.clearLog()
+        Notifier.launchStand(ctx, "Test")
+        val started = shadowOf(ctx as Application).nextStartedActivity
+        assertEquals(StandActivity::class.java.name, started.component!!.className)
+        assertTrue(store.readLog(), store.readLog().contains("direkt geöffnet"))
+        org.robolectric.shadows.ShadowSettings.setCanDrawOverlays(false)
+    }
+
     @Test fun farbeNachVerspaetung() {
         fun colorFor(delay: Int?, cancelled: Boolean = false): Int {
             vao.boards["at:47:64459"] = listOf(FakeDep("16:46", delay, cancelled = cancelled))
