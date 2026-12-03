@@ -205,6 +205,19 @@ class LiveFlowTest {
         org.robolectric.shadows.ShadowSettings.setCanDrawOverlays(false)
     }
 
+    @Test fun netzZurueckHoltAbfrageSofortNach() {
+        vao.offline = true
+        now = at(16, 30); step()
+        val before = vao.requests.size
+        vao.offline = false
+        now = at(16, 30, 5)
+        step()                                   // normaler Takt: noch nicht fällig (Wiederholung nach 30 s)
+        assertEquals(before, vao.requests.size)
+        val d = step(Controller.ACTION_NET_BACK).display!!
+        assertTrue(vao.boardRequests > 0)
+        assertEquals(Status.DELAYED, d.rows.single { it.conn.id == "heim-bus" }.status)
+    }
+
     @Test fun farbeNachVerspaetung() {
         fun colorFor(delay: Int?, cancelled: Boolean = false): Int {
             vao.boards["at:47:64459"] = listOf(FakeDep("16:46", delay, cancelled = cancelled))

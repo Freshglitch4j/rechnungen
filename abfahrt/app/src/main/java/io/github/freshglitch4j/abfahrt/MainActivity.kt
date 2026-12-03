@@ -317,6 +317,9 @@ class MainActivity : Activity() {
         item(getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(packageName), "Akku: Nutzung nicht eingeschränkt (zuverlässiger Hintergrundbetrieb)") {
             open(Intent(Sys.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName")))
         }
+        item(!Net.dataSaverBlocks(this), "Datensparmodus blockiert die App nicht (Abfragen im Hintergrund)") {
+            open(Intent(Sys.ACTION_IGNORE_BACKGROUND_DATA_RESTRICTIONS_SETTINGS, Uri.parse("package:$packageName")))
+        }
         item(getSystemService(AlarmManager::class.java).canScheduleExactAlarms(), "Exakte Wecker erlaubt (pünktlicher Beginn)") {
             open(Intent(Sys.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:$packageName")))
         }
@@ -359,8 +362,8 @@ class MainActivity : Activity() {
         })
         val row = Ui.rowLayout(this)
         row.addView(Ui.button(this, "Protokoll") {
-            val log = store.readLog().lines().takeLast(200).joinToString("\n").ifBlank { "Noch keine Einträge." }
-            AlertDialog.Builder(this).setTitle("Protokoll").setMessage(log)
+            val log = store.readLog().lines().filter { it.isNotBlank() }.takeLast(300).reversed().joinToString("\n").ifBlank { "Noch keine Einträge." }
+            AlertDialog.Builder(this).setTitle("Protokoll (neueste zuerst)").setMessage(log)
                 .setPositiveButton("Schließen", null)
                 .setNeutralButton("Teilen") { _, _ ->
                     startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, log), "Protokoll teilen"))

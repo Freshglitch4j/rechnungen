@@ -61,6 +61,8 @@ object Controller {
     const val ACTION_DISMISS = "io.github.freshglitch4j.abfahrt.DISMISS"
     const val ACTION_DEMO = "io.github.freshglitch4j.abfahrt.DEMO"
     const val ACTION_DEMO_STOP = "io.github.freshglitch4j.abfahrt.DEMO_STOP"
+    /** Netz ist wieder da: fehlgeschlagene Abfragen sofort nachholen. */
+    const val ACTION_NET_BACK = "io.github.freshglitch4j.abfahrt.NET_BACK"
 
     const val DEMO_MINUTES = 5L
     const val MANUAL_REFRESH_SEC = 10L
@@ -139,7 +141,8 @@ object Controller {
             // „Aktualisieren“ fragt höchstens alle 10 Sekunden außer der Reihe ab – mehrfaches Tippen kostet nichts.
             val force = action == ACTION_REFRESH && Live.lastManualRefresh.let { it == null || Duration.between(it, now).seconds >= MANUAL_REFRESH_SEC }
             if (force) Live.lastManualRefresh = now
-            val reqs = Engine.dueRequests(w, states, now, store.budgetLeft(today), force = force)
+            val netRetry = action == ACTION_NET_BACK && states.values.any { it.error == FailKind.NETWORK }
+            val reqs = Engine.dueRequests(w, states, now, store.budgetLeft(today), force = force || netRetry)
             if (reqs.isNotEmpty()) {
                 val client = VaoClient(Live.http, s.accessId, store, onCountedRequest = { store.countRequest(today) })
                 for (req in reqs) {
@@ -208,10 +211,14 @@ object Controller {
         return r2 to false
     }
 
+    /** Liefert den Netzwerkzustand fürs Protokoll (im Test nicht gesetzt). */
+    @Volatile var netState: (() -> String)? = null
+
     private fun logResult(store: Store, req: BoardRequest, result: VaoResult<Board>) {
         when (result) {
             is VaoResult.Ok -> store.log("Abfrage ${req.stopId}: ${result.value.departures.size} Abfahrten")
-            is VaoResult.Fail -> store.log("Abfrage ${req.stopId} fehlgeschlagen: ${result.kind} ${result.code} ${result.message}".trim())
+            is VaoResult.Fail -> store.log(("Abfrage ${req.stopId} fehlgeschlagen: ${result.kind} ${result.code} ${result.message}".trim()) +
+                if (result.kind == FailKind.NETWORK) " [${netState?.invoke() ?: ""}]" else "")
         }
     }
 

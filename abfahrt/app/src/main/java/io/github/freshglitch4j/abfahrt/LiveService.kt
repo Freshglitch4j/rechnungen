@@ -31,15 +31,29 @@ class LiveService : Service() {
         }
     }
 
+    /** Sobald wieder Internet da ist, fehlgeschlagene Abfragen sofort nachholen. */
+    private val netCallback = object : android.net.ConnectivityManager.NetworkCallback() {
+        override fun onCapabilitiesChanged(network: android.net.Network, caps: android.net.NetworkCapabilities) {
+            if (caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED) &&
+                Live.states.values.any { it.error == io.github.freshglitch4j.abfahrt.core.FailKind.NETWORK }
+            ) handler.post { work(Controller.ACTION_NET_BACK) }
+        }
+    }
+
     override fun onCreate() {
         super.onCreate()
         thread = HandlerThread("abfahrt-live").apply { start() }
         handler = Handler(thread.looper)
         registerReceiver(screenOff, IntentFilter(Intent.ACTION_SCREEN_OFF), Context.RECEIVER_NOT_EXPORTED)
+        Controller.netState = { Net.describe(applicationContext) }
+        try {
+            getSystemService(android.net.ConnectivityManager::class.java).registerDefaultNetworkCallback(netCallback)
+        } catch (e: Exception) { }
     }
 
     override fun onDestroy() {
         try { unregisterReceiver(screenOff) } catch (e: Exception) { }
+        try { getSystemService(android.net.ConnectivityManager::class.java).unregisterNetworkCallback(netCallback) } catch (e: Exception) { }
         thread.quitSafely()
         super.onDestroy()
     }
