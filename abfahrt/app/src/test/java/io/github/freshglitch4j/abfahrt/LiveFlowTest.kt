@@ -195,6 +195,20 @@ class LiveFlowTest {
         controller.destroy()
     }
 
+    @Test fun imFlugmodusOeffnetSichDieStandanzeigeNicht() {
+        store.settings = store.settings.copy(autoStand = true)
+        android.provider.Settings.Global.putInt(ctx.contentResolver, android.provider.Settings.Global.AIRPLANE_MODE_ON, 1)
+        now = at(16, 30)
+        store.clearLog()
+        val controller = Robolectric.buildService(LiveService::class.java, Intent(ctx, LiveService::class.java).setAction(Controller.ACTION_TICK))
+        controller.create(); controller.startCommand(0, 1)
+        waitForWorker()
+        assertTrue(store.readLog(), store.readLog().contains("Standanzeige nicht geöffnet (Beginn): Flugmodus"))
+        assertFalse(store.readLog(), store.readLog().contains("direkt geöffnet"))
+        android.provider.Settings.Global.putInt(ctx.contentResolver, android.provider.Settings.Global.AIRPLANE_MODE_ON, 0)
+        controller.destroy()
+    }
+
     @Test fun mitOverlayRechtWirdDieStandanzeigeDirektGestartet() {
         org.robolectric.shadows.ShadowSettings.setCanDrawOverlays(true)
         store.clearLog()

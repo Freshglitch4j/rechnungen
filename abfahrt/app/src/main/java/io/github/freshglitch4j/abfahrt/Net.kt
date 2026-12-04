@@ -12,6 +12,13 @@ object Net {
         context.getSystemService(ConnectivityManager::class.java)?.restrictBackgroundStatus ==
             ConnectivityManager.RESTRICT_BACKGROUND_STATUS_ENABLED
 
+    /** Flugmodus an oder überhaupt kein Netz – dann soll sich nichts von selbst einschalten. */
+    fun offline(context: Context): String? {
+        if (android.provider.Settings.Global.getInt(context.contentResolver, android.provider.Settings.Global.AIRPLANE_MODE_ON, 0) == 1) return "Flugmodus"
+        val cm = context.getSystemService(ConnectivityManager::class.java) ?: return null
+        return if (cm.activeNetwork == null) "kein Netz" else null
+    }
+
     @Suppress("DEPRECATION")
     fun describe(context: Context): String {
         val cm = context.getSystemService(ConnectivityManager::class.java) ?: return "unbekannt"

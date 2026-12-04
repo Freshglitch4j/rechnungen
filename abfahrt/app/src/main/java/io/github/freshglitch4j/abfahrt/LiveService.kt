@@ -63,6 +63,11 @@ class LiveService : Service() {
         val d = Live.display ?: return
         if (!store.settings.autoStand || StandActivity.alive) return
         if (store.standClosedKey == d.window.key) return
+        // Flugmodus/kein Netz (z. B. Urlaubstag, länger schlafen): Display nicht einschalten.
+        Net.offline(this)?.let { why ->
+            store.log("Standanzeige nicht geöffnet ($reason): $why")
+            return
+        }
         Notifier.launchStand(this, reason)
     }
 
