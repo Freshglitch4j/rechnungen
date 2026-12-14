@@ -22,7 +22,7 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 
 class EngineTest {
-    private val s = Settings(accessId = "key")
+    private val s = settings2026(accessId = "key")
     private val mon = LocalDate.of(2026, 11, 16)
     private val heim = Schedule.windowsOn(mon, s).single { it.kind == TripKind.HEIM }
     private val hin = Schedule.windowsOn(mon, s).single { it.kind == TripKind.HIN }

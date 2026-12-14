@@ -163,6 +163,17 @@ class VaoTest {
         assertEquals(migrated, Settings.fromJson(org.json.JSONObject(migrated.toJson().toString())))
     }
 
+    @Test fun fahrplanwechselDezember2026() {
+        val old = settings2026().toJson().put("schema", 3)
+        val m = Settings.fromJson(JSONObject(old.toString()))
+        assertEquals(java.time.LocalTime.of(6, 53), m.connections.single { it.id == "hin-kombi-rex" }.time)
+        assertEquals(java.time.LocalTime.of(17, 0), m.connections.single { it.id == "heim-rex" }.time)
+        // selbst geänderte Zeiten bleiben unangetastet
+        val own = settings2026().let { s -> s.copy(connections = s.connections.map { if (it.id == "heim-rex") it.copy(time = java.time.LocalTime.of(17, 29)) else it }) }
+        val m2 = Settings.fromJson(JSONObject(own.toJson().put("schema", 3).toString()))
+        assertEquals(java.time.LocalTime.of(17, 29), m2.connections.single { it.id == "heim-rex" }.time)
+    }
+
     @Test fun einstellungenAlsJson() {
         val s = Settings(accessId = "abc", leadMinutes = 40, pinned = mapOf(TripKind.HIN to "hin-gratten"), autoStand = true, nowBar = true, dailyLimit = 250, skipHolidays = false)
         assertEquals(s, Settings.fromJson(JSONObject(s.toJson().toString())))

@@ -39,7 +39,7 @@ class ScreenshotTest {
         vao.boards["at:47:65761"] = listOf(FakeDep("06:33", 2))
         vao.boards["at:47:65724"] = listOf(FakeDep("06:32", 0, "Bus 4056", "4056"), FakeDep("06:42", 0, "Bus 4055", "4055"))
         Live.reset(); Live.http = vao; Live.clock = { now }
-        Store(ctx).settings = Settings(accessId = "gueltig")
+        Store(ctx).settings = settings2026(accessId = "gueltig")
         Notifier.createChannels(ctx)
     }
 
@@ -126,7 +126,7 @@ class ScreenshotTest {
 
     @Test fun appImLeerlauf() {
         now = LocalDateTime.of(2026, 11, 16, 12, 0)
-        Store(ctx).settings = Settings()
+        Store(ctx).settings = settings2026()
         shootActivity(MainActivity::class.java, "app-leerlauf")
     }
 

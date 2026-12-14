@@ -52,7 +52,7 @@ class LiveFlowTest {
         Live.reset()
         Live.http = vao
         Live.clock = { now }
-        store.settings = Settings(accessId = "gueltig")
+        store.settings = settings2026(accessId = "gueltig")
         Notifier.createChannels(ctx)
     }
 
@@ -381,7 +381,7 @@ class LiveFlowTest {
     // ---------------------------------------------------------------- Störungen
 
     @Test fun ohneSchluesselKeineAbfrageAberFahrplanAnzeige() {
-        store.settings = Settings(accessId = "")
+        store.settings = settings2026(accessId = "")
         now = at(16, 30)
         val d = step().display!!
         assertEquals(0, vao.requests.size)
@@ -411,7 +411,7 @@ class LiveFlowTest {
     }
 
     @Test fun abgelehnterSchluesselWirdNichtDauerndWiederholt() {
-        store.settings = Settings(accessId = "falsch")
+        store.settings = settings2026(accessId = "falsch")
         now = at(16, 16)
         var s = step()
         while (s.display != null && now.isBefore(at(17, 10))) { now = s.nextWake!!; s = step() }

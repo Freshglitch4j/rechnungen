@@ -107,7 +107,7 @@ data class Settings(
 
     companion object {
         /** Version des gespeicherten Formats; neuere Voreinstellungen werden bei älteren Ständen ergänzt. */
-        const val SCHEMA = 3
+        const val SCHEMA = 4
 
         fun fromJson(o: JSONObject): Settings {
             val arr = o.optJSONArray("connections")
@@ -124,6 +124,17 @@ data class Settings(
                 val defaults = defaultConnections().associateBy { it.id }
                 conns = conns.map { if (it.id == "heim-rex-fr") it.copy(group = KOMBI_FR) else it } +
                     listOf("heim-fr-bus").filter { id -> conns.none { it.id == id } }.map { defaults.getValue(it) }
+            }
+            if (arr != null && o.optInt("schema", 1) < 4) {
+                // Version 4: Fahrplanwechsel 13.12.2026 – REX Wörgl→Kundl 06:53 statt 06:54,
+                // REX Kundl→Wörgl Mo–Do 17:00 statt 16:59 (nur wenn noch die alte Zeit eingestellt ist)
+                conns = conns.map {
+                    when {
+                        it.id == "hin-kombi-rex" && it.time == LocalTime.of(6, 54) -> it.copy(time = LocalTime.of(6, 53))
+                        it.id == "heim-rex" && it.time == LocalTime.of(16, 59) -> it.copy(time = LocalTime.of(17, 0))
+                        else -> it
+                    }
+                }
             }
             val pinned = mutableMapOf<TripKind, String>()
             o.optJSONObject("pinned")?.let { p ->
@@ -175,7 +186,7 @@ fun defaultConnections(): List<Connection> = listOf(
     Connection(
         id = "hin-kombi-rex", kind = TripKind.HIN, label = "REX 2",
         stopName = "Wörgl Hbf", stopId = WOERGL_HBF,
-        time = LocalTime.of(6, 54), days = MO_FR, line = "REX",
+        time = LocalTime.of(6, 53), days = MO_FR, line = "REX",
         towardsName = "Kundl Bahnhof", towardsId = KUNDL_BF, group = KOMBI,
     ),
     Connection(
@@ -193,7 +204,7 @@ fun defaultConnections(): List<Connection> = listOf(
     Connection(
         id = "heim-rex", kind = TripKind.HEIM, label = "REX 2",
         stopName = "Kundl Bahnhof", stopId = KUNDL_BF,
-        time = LocalTime.of(16, 59), days = MO_DO, line = "REX",
+        time = LocalTime.of(17, 0), days = MO_DO, line = "REX",
         towardsName = "Wörgl Hbf", towardsId = WOERGL_HBF,
     ),
     Connection(

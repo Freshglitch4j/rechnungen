@@ -14,7 +14,7 @@ import java.time.LocalDateTime
 import java.time.LocalTime
 
 class ScheduleTest {
-    private val s = Settings()
+    private val s = settings2026()
     private val mon = LocalDate.of(2026, 11, 16)
     private val fri = LocalDate.of(2026, 11, 20)
 

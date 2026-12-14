@@ -48,14 +48,14 @@ Haltestellen, Linien und Zeiten sind gegen die offiziellen Soll-Fahrplandaten
 | Hin | Mo–Fr | 06:33 | Bus 760 | Kastengstatt Moosegg | `at:47:65761` |
 | Hin | Mo–Fr | 06:42 | Bus 4055 | Kirchbichl Grattenbrücke | `at:47:65724` |
 | Heim | Mo–Do | 16:46 | Bus 760 | Kundl Gemeindesaal | `at:47:64459` |
-| Heim | Mo–Do | 16:59 | REX 2 | Kundl Bahnhof | `at:47:1172` |
+| Heim | Mo–Do | 17:00 | REX 2 | Kundl Bahnhof | `at:47:1172` |
 | Heim | Fr | 12:29 | REX 2 | Kundl Bahnhof | `at:47:1172` |
 
 Alle Richtung Wörgl Hbf (`at:47:1170`).
 
 ## Einrichtung am Handy
 
-1. `Abfahrt-1.5.4.apk` installieren (Installation aus dieser Quelle erlauben).
+1. `Abfahrt-1.5.5.apk` installieren (Installation aus dieser Quelle erlauben).
 2. App einmal öffnen, Benachrichtigungen erlauben und unter *Einrichtung* die
    mit „!“ markierten Punkte beheben (v. a. Akku: „Nicht eingeschränkt“).
 3. Galaxy-Einstellungen:
